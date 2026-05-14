@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Detector de Monedas - Vision Artificial</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg:      #0f172a;
   --glass:   rgba(30,41,59,0.75);
   --border:  rgba(255,255,255,0.10);
-  --blue:    #3b82f6;
-  --green:   #10b981;
+  --primary:    #ec4899;
+  --primary-hover: #db2777;
+  --green:   #6a10b9;
   --gold:    #f59e0b;
   --red:     #ef4444;
   --text:    #f1f5f9;
@@ -24,52 +25,74 @@ body {
   font-family: 'Outfit', sans-serif;
   background: var(--bg);
   background-image:
-    radial-gradient(at 0% 0%,   rgba(59,130,246,.12) 0, transparent 55%),
+    radial-gradient(at 0% 0%,   rgba(236,72,153,.12) 0, transparent 55%),
     radial-gradient(at 100% 100%, rgba(16,185,129,.12) 0, transparent 55%);
   color: var(--text);
   min-height: 100vh;
   padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 /* ---- Header ---- */
 header {
   text-align: center;
-  margin-bottom: 1.8rem;
+  order: -1;
 }
 header h1 {
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
   font-weight: 800;
-  background: linear-gradient(to right, #60a5fa, #34d399);
+  background: linear-gradient(to right, #f472b6, #7b34d3);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+header p { color: var(--muted); margin-top: .5rem; font-size: .95rem; }
+
+/* ---- Main Layout Container ---- */
+.main-wrapper {
+  display: flex;
+  gap: 1.5rem;
+  flex: 1;
+}
 
 /* ---- Nav Tabs ---- */
 .tabs {
   display: flex;
-  gap: .6rem;
-  justify-content: center;
-  margin-bottom: 1.8rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: .8rem;
+  width: 280px;
+  flex-shrink: 0;
 }
 .tab-btn {
-  padding: .55rem 1.4rem;
-  border-radius: 999px;
+  padding: .75rem 1.2rem;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--glass);
   color: var(--muted);
   font-family: inherit;
-  font-size: .9rem;
+  font-size: .95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all .25s;
   backdrop-filter: blur(8px);
+  text-align: left;
+  width: 100%;
 }
 .tab-btn.active, .tab-btn:hover {
-  background: var(--blue);
+  background: var(--primary);
   color: #fff;
-  border-color: var(--blue);
+  border-color: var(--primary);
+  box-shadow: 0 8px 20px rgba(236,72,153,.3);
+}
+
+/* ---- Content Area ---- */
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
 }
 
 /* ---- Card ---- */
@@ -83,7 +106,7 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
 }
 
 /* ---- Panel ---- */
-.panel { display: none; max-width: 1100px; margin: 0 auto; }
+.panel { display: none; }
 .panel.active { display: block; }
 
 /* ========== PANEL DETECCION ========== */
@@ -110,7 +133,7 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
   background: rgba(255,255,255,.02);
   overflow: hidden;
 }
-.drop-zone:hover, .drop-zone.over { border-color: var(--blue); background: rgba(59,130,246,.06); }
+.drop-zone:hover, .drop-zone.over { border-color: var(--primary); background: rgba(236,72,153,.06); }
 .drop-zone input[type=file] {
   position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
 }
@@ -119,7 +142,7 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
   border-radius: 10px; display: none; object-fit: contain;
 }
 .drop-hint { text-align: center; }
-.drop-hint svg { color: var(--blue); margin-bottom: .4rem; }
+.drop-hint svg { color: var(--primary); margin-bottom: .4rem; }
 .drop-hint p { font-weight: 600; }
 .drop-hint small { color: var(--muted); font-size: .82rem; }
 
@@ -140,24 +163,24 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
 /* coin tags */
 .coin-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
 .coin-tag {
-  background: rgba(59,130,246,.15);
-  border: 1px solid rgba(59,130,246,.3);
+  background: rgba(236,72,153,.15);
+  border: 1px solid rgba(236,72,153,.3);
   border-radius: 8px;
   padding: .3rem .75rem;
   font-size: .85rem;
   font-weight: 600;
 }
-.coin-tag .qty { color: var(--blue); }
+.coin-tag .qty { color: var(--primary); }
 
 .total-badge {
-  background: linear-gradient(135deg,rgba(16,185,129,.25),rgba(5,150,105,.25));
-  border: 1px solid rgba(16,185,129,.35);
+  background: linear-gradient(135deg,rgba(236,72,153,.25),rgba(219,39,119,.25));
+  border: 1px solid rgba(236,72,153,.35);
   border-radius: 14px;
   padding: 1rem 1.4rem;
   text-align: center;
 }
 .total-badge .amount {
-  font-size: 2rem; font-weight: 800; color: #34d399;
+  font-size: 2rem; font-weight: 800; color: #f472b6;
   display: block; margin-top: .3rem;
 }
 
@@ -166,25 +189,25 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
   padding: 1rem;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(to right, var(--blue), #1d4ed8);
+  background: linear-gradient(to right, var(--primary), #db2777);
   color: #fff;
   font-family: inherit;
   font-size: 1.1rem;
   font-weight: 800;
   cursor: pointer;
   transition: all .3s;
-  box-shadow: 0 8px 20px rgba(59,130,246,.3);
+  box-shadow: 0 8px 20px rgba(236,72,153,.3);
   margin-top: .5rem;
   grid-column: 1 / -1;
 }
-.btn-detect:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,.4); }
+.btn-detect:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(236,72,153,.4); }
 .btn-detect:disabled { background: #334155; cursor: not-allowed; transform: none; box-shadow: none; }
 
 /* loading spinner */
 .spinner {
   width: 36px; height: 36px;
-  border: 3px solid rgba(59,130,246,.3);
-  border-top-color: var(--blue);
+  border: 3px solid rgba(37,99,235,.2);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin .8s linear infinite;
   display: none;
@@ -198,7 +221,7 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
   padding: .75rem 2rem;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(to right, var(--green), #059669);
+  background: linear-gradient(to right, var(--green), #056a96);
   color: #fff;
   font-family: inherit;
   font-size: 1rem;
@@ -233,7 +256,7 @@ header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
 }
 .metric-card .val { font-size: 1.6rem; font-weight: 800; display: block; }
 .metric-card .lbl { font-size: .78rem; color: var(--muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: 1px; }
-.metric-card.blue   .val { color: var(--blue); }
+.metric-card.blue   .val { color: var(--primary); }
 .metric-card.green  .val { color: var(--green); }
 .metric-card.gold   .val { color: var(--gold); }
 .metric-card.red    .val { color: var(--red); }
@@ -245,11 +268,11 @@ table {
   font-size: .88rem;
 }
 thead th {
-  background: rgba(59,130,246,.15);
+  background: rgba(236,72,153,.15);
   padding: .75rem 1rem;
   text-align: left;
   font-weight: 700;
-  color: #93c5fd;
+  color: #f472b6;
   white-space: nowrap;
 }
 tbody tr { border-bottom: 1px solid rgba(255,255,255,.05); transition: background .15s; }
@@ -308,23 +331,25 @@ tbody td { padding: .65rem 1rem; }
   <p>Vision Artificial &mdash; Monedas Peruanas &mdash; Solo OpenCV</p>
 </header>
 
-<!-- Tabs -->
-<div class="tabs">
-  <button class="tab-btn active" onclick="showTab('deteccion')">Deteccion Individual</button>
-  <button class="tab-btn" onclick="showTab('evaluacion')">Evaluacion del Dataset</button>
-  <a href="/dataset" style="text-decoration:none">
-    <button class="tab-btn">Construir Dataset</button>
-  </a>
-</div>
+<div class="main-wrapper">
+  <!-- Sidebar con tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('deteccion')">Deteccion Individual</button>
+    <button class="tab-btn" onclick="showTab('evaluacion')">Evaluacion del Dataset</button>
+    <button class="tab-btn" onclick="window.location.href='/dataset'" style="cursor: pointer;">Construir Dataset</button>
+  </div>
 
-<!-- =============== PANEL DETECCION =============== -->
+  <!-- Content Area -->
+  <div class="content-wrapper">
+
+    <!-- =============== PANEL DETECCION =============== -->
 <div id="panel-deteccion" class="panel active">
   <div class="card">
     <div class="det-grid">
 
       <!-- Columna izquierda: subir imagen -->
       <div>
-        <p style="font-weight:700; margin-bottom:.8rem; color:#93c5fd;">Imagen de entrada</p>
+        <p style="font-weight:700; margin-bottom:.8rem; color:#f472b6;">Imagen de entrada</p>
         <div class="drop-zone" id="drop-zone">
           <input type="file" id="file-input" accept="image/jpeg,image/png">
           <div class="drop-hint" id="drop-hint">
@@ -346,7 +371,7 @@ tbody td { padding: .65rem 1rem; }
 
       <!-- Columna derecha: resultado -->
       <div class="result-area">
-        <p style="font-weight:700; margin-bottom:.4rem; color:#6ee7b7;">Resultado</p>
+        <p style="font-weight:700; margin-bottom:.4rem; color:#9e34d3;">Resultado</p>
 
         <div class="result-img-wrap" id="result-img-wrap">
           <span class="placeholder-text">El resultado aparecera aqui</span>
@@ -408,6 +433,9 @@ tbody td { padding: .65rem 1rem; }
 
   </div>
 </div>
+
+  </div><!-- end content-wrapper -->
+</div><!-- end main-wrapper -->
 
 <!-- Modal imagen resultado del dataset -->
 <div id="modal-overlay" onclick="cerrarModal()">
