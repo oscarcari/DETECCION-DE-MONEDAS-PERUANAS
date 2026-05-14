@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector de Monedas - Vision Artificial</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0f172a;
+  --glass:   rgba(30,41,59,0.75);
+  --border:  rgba(255,255,255,0.10);
+  --blue:    #3b82f6;
+  --green:   #10b981;
+  --gold:    #f59e0b;
+  --red:     #ef4444;
+  --text:    #f1f5f9;
+  --muted:   #94a3b8;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(at 0% 0%,   rgba(59,130,246,.12) 0, transparent 55%),
+    radial-gradient(at 100% 100%, rgba(16,185,129,.12) 0, transparent 55%);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+/* ---- Header ---- */
+header {
+  text-align: center;
+  margin-bottom: 1.8rem;
+}
+header h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  background: linear-gradient(to right, #60a5fa, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+
+/* ---- Nav Tabs ---- */
+.tabs {
+  display: flex;
+  gap: .6rem;
+  justify-content: center;
+  margin-bottom: 1.8rem;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: .55rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s;
+  backdrop-filter: blur(8px);
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.8rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,.4);
+}
+
+/* ---- Panel ---- */
+.panel { display: none; max-width: 1100px; margin: 0 auto; }
+.panel.active { display: block; }
+
+/* ========== PANEL DETECCION ========== */
+.det-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+}
+@media (max-width: 720px) { .det-grid { grid-template-columns: 1fr; } }
+
+/* drop zone */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .8rem;
+  cursor: pointer;
+  position: relative;
+  transition: all .3s;
+  background: rgba(255,255,255,.02);
+  overflow: hidden;
+}
+.drop-zone:hover, .drop-zone.over { border-color: var(--blue); background: rgba(59,130,246,.06); }
+.drop-zone input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.drop-zone img.preview {
+  max-width: 100%; max-height: 240px;
+  border-radius: 10px; display: none; object-fit: contain;
+}
+.drop-hint { text-align: center; }
+.drop-hint svg { color: var(--blue); margin-bottom: .4rem; }
+.drop-hint p { font-weight: 600; }
+.drop-hint small { color: var(--muted); font-size: .82rem; }
+
+/* result area */
+.result-area {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.result-img-wrap {
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(0,0,0,.3);
+  min-height: 200px;
+  display: flex; align-items: center; justify-content: center;
+}
+.result-img-wrap img { max-width: 100%; border-radius: 14px; }
+.placeholder-text { color: var(--muted); font-size: .9rem; }
+
+/* coin tags */
+.coin-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
+.coin-tag {
+  background: rgba(59,130,246,.15);
+  border: 1px solid rgba(59,130,246,.3);
+  border-radius: 8px;
+  padding: .3rem .75rem;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.coin-tag .qty { color: var(--blue); }
+
+.total-badge {
+  background: linear-gradient(135deg,rgba(16,185,129,.25),rgba(5,150,105,.25));
+  border: 1px solid rgba(16,185,129,.35);
+  border-radius: 14px;
+  padding: 1rem 1.4rem;
+  text-align: center;
+}
+.total-badge .amount {
+  font-size: 2rem; font-weight: 800; color: #34d399;
+  display: block; margin-top: .3rem;
+}
+
+.btn-detect {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(to right, var(--blue), #1d4ed8);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .3s;
+  box-shadow: 0 8px 20px rgba(59,130,246,.3);
+  margin-top: .5rem;
+  grid-column: 1 / -1;
+}
+.btn-detect:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,.4); }
+.btn-detect:disabled { background: #334155; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* loading spinner */
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid rgba(59,130,246,.3);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== PANEL EVALUACION ========== */
+.eval-controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.4rem; }
+
+.btn-eval {
+  padding: .75rem 2rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(to right, var(--green), #059669);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .3s;
+  box-shadow: 0 6px 18px rgba(16,185,129,.3);
+}
+.btn-eval:hover { transform: translateY(-2px); }
+.btn-eval:disabled { background: #334155; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.progress-bar-wrap {
+  flex: 1; min-width: 200px;
+  background: rgba(255,255,255,.08);
+  border-radius: 999px; height: 8px; overflow: hidden; display: none;
+}
+.progress-bar { height: 100%; background: var(--green); border-radius: 999px; transition: width .3s; width: 0%; }
+
+/* Metric cards */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.metric-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+}
+.metric-card .val { font-size: 1.6rem; font-weight: 800; display: block; }
+.metric-card .lbl { font-size: .78rem; color: var(--muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: 1px; }
+.metric-card.blue   .val { color: var(--blue); }
+.metric-card.green  .val { color: var(--green); }
+.metric-card.gold   .val { color: var(--gold); }
+.metric-card.red    .val { color: var(--red); }
+
+/* Table */
+.table-wrap { overflow-x: auto; border-radius: 12px; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: .88rem;
+}
+thead th {
+  background: rgba(59,130,246,.15);
+  padding: .75rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #93c5fd;
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,.05); transition: background .15s; }
+tbody tr:hover { background: rgba(255,255,255,.04); }
+tbody td { padding: .65rem 1rem; }
+.badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 6px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.badge.ok    { background: rgba(16,185,129,.2);  color: #34d399; }
+.badge.warn  { background: rgba(245,158,11,.2);  color: #fbbf24; }
+.badge.error { background: rgba(239,68,68,.2);   color: #f87171; }
+
+.img-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; cursor: pointer; vertical-align: middle; margin-right: .4rem; }
+
+/* Modal imagen */
+#modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.8);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+#modal-overlay.open { display: flex; }
+#modal-box {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.2rem;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow: auto;
+  text-align: center;
+}
+#modal-box img { max-width: 100%; border-radius: 12px; margin-bottom: .6rem; }
+#modal-close {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  padding: .4rem 1rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: .9rem;
+}
+
+/* Misc */
+.hidden { display: none !important; }
+#eval-status { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sistema de Deteccion de Monedas</h1>
+  <p>Vision Artificial &mdash; Monedas Peruanas &mdash; Solo OpenCV</p>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('deteccion')">Deteccion Individual</button>
+  <button class="tab-btn" onclick="showTab('evaluacion')">Evaluacion del Dataset</button>
+  <a href="/dataset" style="text-decoration:none">
+    <button class="tab-btn">Construir Dataset</button>
+  </a>
+</div>
+
+<!-- =============== PANEL DETECCION =============== -->
+<div id="panel-deteccion" class="panel active">
+  <div class="card">
+    <div class="det-grid">
+
+      <!-- Columna izquierda: subir imagen -->
+      <div>
+        <p style="font-weight:700; margin-bottom:.8rem; color:#93c5fd;">Imagen de entrada</p>
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept="image/jpeg,image/png">
+          <div class="drop-hint" id="drop-hint">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p>Haz clic o arrastra la imagen aqui</p>
+            <small>JPG / PNG</small>
+          </div>
+          <img id="preview-img" class="preview" alt="preview">
+        </div>
+        <button class="btn-detect" id="btn-detect" onclick="detectar()" disabled>
+          Detectar Monedas
+        </button>
+      </div>
+
+      <!-- Columna derecha: resultado -->
+      <div class="result-area">
+        <p style="font-weight:700; margin-bottom:.4rem; color:#6ee7b7;">Resultado</p>
+
+        <div class="result-img-wrap" id="result-img-wrap">
+          <span class="placeholder-text">El resultado aparecera aqui</span>
+        </div>
+
+        <div id="det-info" class="hidden">
+          <div class="coin-tags" id="coin-tags"></div>
+          <div class="total-badge" style="margin-top:.8rem">
+            <span style="font-size:.8rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted)">Total detectado</span>
+            <span class="amount" id="total-amount">S/ 0.00</span>
+          </div>
+        </div>
+
+        <div id="loading" style="display:none; align-items:center; gap:.8rem; padding:.5rem 0;">
+          <div class="spinner" style="display:block"></div>
+          <span style="color:var(--muted)">Procesando...</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =============== PANEL EVALUACION =============== -->
+<div id="panel-evaluacion" class="panel">
+  <div class="card">
+    <div class="eval-controls">
+      <button class="btn-eval" id="btn-eval" onclick="evaluar()">
+        Evaluar Dataset Completo
+      </button>
+      <div class="progress-bar-wrap" id="prog-wrap">
+        <div class="progress-bar" id="prog-bar"></div>
+      </div>
+      <span id="eval-status"></span>
+    </div>
+
+    <!-- Metricas -->
+    <div id="metrics-section" class="hidden">
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <!-- Tabla -->
+      <div class="table-wrap">
+        <table id="eval-table">
+          <thead>
+            <tr>
+              <th>Imagen</th>
+              <th>Real (S/)</th>
+              <th>Detectado (S/)</th>
+              <th>Error abs</th>
+              <th>Error %</th>
+              <th>N monedas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="eval-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal imagen resultado del dataset -->
+<div id="modal-overlay" onclick="cerrarModal()">
+  <div id="modal-box" onclick="event.stopPropagation()">
+    <div id="modal-loading" style="padding:2rem; color:var(--muted)">Cargando...</div>
+    <img id="modal-img" src="" alt="" style="display:none">
+    <div id="modal-info" style="margin-top:.5rem; font-size:.9rem; color:var(--muted)"></div>
+    <br>
+    <button id="modal-close" onclick="cerrarModal()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+// ---- Tabs ----
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- Drag & drop ----
+const dropZone  = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const previewImg = document.getElementById('preview-img');
+const dropHint  = document.getElementById('drop-hint');
+let selectedFile = null;
+
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) setFile(f);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) setFile(fileInput.files[0]);
+});
+
+function setFile(f) {
+  selectedFile = f;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewImg.style.display = 'block';
+    dropHint.style.display = 'none';
+  };
+  reader.readAsDataURL(f);
+  document.getElementById('btn-detect').disabled = false;
+  // reset result
+  document.getElementById('result-img-wrap').innerHTML = '<span class="placeholder-text">El resultado aparecera aqui</span>';
+  document.getElementById('det-info').classList.add('hidden');
+}
+
+// ---- Deteccion ----
+async function detectar() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('btn-detect');
+  btn.disabled = true;
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('det-info').classList.add('hidden');
+  document.getElementById('result-img-wrap').innerHTML = '';
+
+  const fd = new FormData();
+  fd.append('image', selectedFile);
+
+  try {
+    const resp = await fetch('/api/detect', { method: 'POST', body: fd });
+    const data = await resp.json();
+
+    document.getElementById('loading').style.display = 'none';
+
+    if (!data.ok) {
+      document.getElementById('result-img-wrap').innerHTML =
+        `<span style="color:var(--red)">Error: ${data.error}</span>`;
+      return;
+    }
+
+    // Mostrar imagen
+    const img = document.createElement('img');
+    img.src = 'data:image/jpeg;base64,' + data.imagen;
+    document.getElementById('result-img-wrap').innerHTML = '';
+    document.getElementById('result-img-wrap').appendChild(img);
+
+    // Mostrar etiquetas
+    const tagsEl = document.getElementById('coin-tags');
+    tagsEl.innerHTML = '';
+    if (data.conteo.length === 0) {
+      tagsEl.innerHTML = '<span style="color:var(--muted)">Sin monedas detectadas</span>';
+    } else {
+      data.conteo.forEach(c => {
+        tagsEl.innerHTML += `<div class="coin-tag">${c.label}: <span class="qty">${c.cantidad}</span></div>`;
+      });
+    }
+
+    document.getElementById('total-amount').textContent = 'S/ ' + data.total.toFixed(2);
+    document.getElementById('det-info').classList.remove('hidden');
+
+  } catch(err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('result-img-wrap').innerHTML =
+      `<span style="color:var(--red)">Error de red: ${err}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---- Evaluacion ----
+async function evaluar() {
+  const btn = document.getElementById('btn-eval');
+  btn.disabled = true;
+  document.getElementById('eval-status').textContent = 'Procesando todas las imagenes...';
+  document.getElementById('prog-wrap').style.display = 'block';
+  document.getElementById('metrics-section').classList.add('hidden');
+
+  // Animacion de progreso indeterminada
+  let pct = 0;
+  const progInterval = setInterval(() => {
+    pct = Math.min(pct + 1.5, 90);
+    document.getElementById('prog-bar').style.width = pct + '%';
+  }, 300);
+
+  try {
+    const resp = await fetch('/api/evaluar');
+    const data = await resp.json();
+
+    clearInterval(progInterval);
+    document.getElementById('prog-bar').style.width = '100%';
+
+    if (!data.ok) {
+      document.getElementById('eval-status').textContent = 'Error: ' + data.error;
+      return;
+    }
+
+    renderMetricas(data.resumen);
+    renderTabla(data.filas);
+    document.getElementById('metrics-section').classList.remove('hidden');
+    document.getElementById('eval-status').textContent =
+      `Listo: ${data.resumen.procesadas} imagenes procesadas`;
+
+  } catch(err) {
+    clearInterval(progInterval);
+    document.getElementById('eval-status').textContent = 'Error de red: ' + err;
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => {
+      document.getElementById('prog-wrap').style.display = 'none';
+      document.getElementById('prog-bar').style.width = '0%';
+    }, 1200);
+  }
+}
+
+function renderMetricas(r) {
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card blue">
+      <span class="val">${r.total_imagenes}</span>
+      <div class="lbl">Imagenes</div>
+    </div>
+    <div class="metric-card green">
+      <span class="val">${r.exactas}</span>
+      <div class="lbl">Exactas</div>
+    </div>
+    <div class="metric-card gold">
+      <span class="val">${r.pct_exactas}%</span>
+      <div class="lbl">Precision</div>
+    </div>
+    <div class="metric-card ${r.mae < 1 ? 'green' : r.mae < 2 ? 'gold' : 'red'}">
+      <span class="val">S/${r.mae ?? '-'}</span>
+      <div class="lbl">MAE</div>
+    </div>
+    <div class="metric-card ${r.rmse < 1.5 ? 'green' : r.rmse < 3 ? 'gold' : 'red'}">
+      <span class="val">S/${r.rmse ?? '-'}</span>
+      <div class="lbl">RMSE</div>
+    </div>
+    <div class="metric-card ${r.mape < 15 ? 'green' : r.mape < 30 ? 'gold' : 'red'}">
+      <span class="val">${r.mape ?? '-'}%</span>
+      <div class="lbl">MAPE</div>
+    </div>
+  `;
+}
+
+function renderTabla(filas) {
+  const tbody = document.getElementById('eval-tbody');
+  tbody.innerHTML = '';
+  filas.forEach(f => {
+    const ok = f.status === 'ok';
+    const eAbs = ok ? f.error_abs : '-';
+    const ePct = ok ? f.error_pct + '%' : '-';
+    const td   = ok ? 'S/ ' + f.total_detectado.toFixed(2) : '-';
+    const nm   = ok ? f.n_monedas : '-';
+
+    let badgeClass = 'ok', badgeLabel = 'OK';
+    if (!ok) { badgeClass = 'error'; badgeLabel = f.status; }
+    else if (f.error_abs > 2)  { badgeClass = 'error'; badgeLabel = 'Error'; }
+    else if (f.error_abs > 0)  { badgeClass = 'warn';  badgeLabel = 'Parcial'; }
+
+    let errColor = '';
+    if (ok && f.error_abs > 2) errColor = 'style="color:var(--red)"';
+    else if (ok && f.error_abs > 0) errColor = 'style="color:var(--gold)"';
+    else if (ok) errColor = 'style="color:var(--green)"';
+
+    tbody.innerHTML += `
+      <tr>
+        <td>
+          <img class="img-thumb" src="/raw/${f.imagen}"
+               onclick="verResultado('${f.imagen}')"
+               title="Ver deteccion"
+               onerror="this.style.display='none'">
+          ${f.imagen}
+        </td>
+        <td>S/ ${f.total_real.toFixed(2)}</td>
+        <td>${td}</td>
+        <td ${errColor}>${eAbs}</td>
+        <td ${errColor}>${ePct}</td>
+        <td>${nm}</td>
+        <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
+      </tr>`;
+  });
+}
+
+// ---- Modal resultado del dataset ----
+async function verResultado(nombre) {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-loading').style.display = 'block';
+  document.getElementById('modal-img').style.display    = 'none';
+  document.getElementById('modal-info').textContent     = '';
+
+  try {
+    const resp = await fetch('/api/imagen_resultado/' + nombre);
+    const data = await resp.json();
+
+    if (data.ok) {
+      document.getElementById('modal-img').src = 'data:image/jpeg;base64,' + data.imagen;
+      document.getElementById('modal-img').style.display = 'block';
+      const tags = data.conteo.map(c => `${c.label}:${c.cantidad}`).join('  |  ');
+      document.getElementById('modal-info').textContent =
+        `Total: S/ ${data.total.toFixed(2)}   |   ${tags}`;
+    } else {
+      document.getElementById('modal-info').textContent = 'Error: ' + data.error;
+    }
+  } catch(e) {
+    document.getElementById('modal-info').textContent = 'Error de red';
+  } finally {
+    document.getElementById('modal-loading').style.display = 'none';
+  }
+}
+
+function cerrarModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('modal-img').src = '';
+}
+</script>
+</body>
+</html>

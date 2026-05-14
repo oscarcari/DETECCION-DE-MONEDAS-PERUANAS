@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(venv/Scripts/python -c \"import cv2; import numpy; import pandas; import flask; print\\('OK'\\)\")",
+      "Bash(python -c \"import cv2; import numpy; import pandas; import flask; print\\('OK', cv2.__version__\\)\")",
+      "Bash(pip install *)",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"import detector; res=detector.procesar_archivo\\('dataset/raw/imagen_51.jpg'\\); print\\('total:', res.total, 'monedas:', [\\(m.tipo,m.radio\\) for m in res.monedas]\\)\")",
+      "Bash(Get-ChildItem -Path \"E:\\\\DRTC\\\\VEHICULO\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Sort-Object)",
+      "Bash(npx tsc *)"
+    ]
+  }
+}
