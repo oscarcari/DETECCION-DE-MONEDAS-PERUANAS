@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dataset Monedas - Visión Artificial</title>
+    <title>Construcción del Dataset - Detector de Monedas</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #0f172a;
             --glass-bg: rgba(30, 41, 59, 0.7);
             --glass-border: rgba(255, 255, 255, 0.1);
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --accent: #10b981;
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --accent: #6a10b9;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Outfit', sans-serif;
             background-color: var(--bg-color);
             background-image: 
-                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
             color: var(--text-main);
             margin: 0;
@@ -40,7 +42,7 @@
             border-radius: 24px;
             padding: 2.5rem;
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -48,7 +50,10 @@
         }
 
         @media (max-width: 768px) {
-            .container { grid-template-columns: 1fr; }
+            .container { 
+                grid-template-columns: 1fr;
+                padding: 1.5rem;
+            }
         }
 
         h1 {
@@ -58,9 +63,18 @@
             font-weight: 800;
             font-size: 2rem;
             text-align: center;
-            background: linear-gradient(to right, #60a5fa, #34d399);
+            background: linear-gradient(to right, #f472b6, #34d399);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
         }
 
         .upload-section {
@@ -69,6 +83,13 @@
             gap: 1rem;
         }
 
+        .coins-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* File Drop Area */
         .file-drop-area {
             border: 2px dashed var(--glass-border);
             border-radius: 16px;
@@ -87,7 +108,7 @@
 
         .file-drop-area:hover, .file-drop-area.dragover {
             border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.05);
+            background: rgba(236, 72, 153, .06);
         }
 
         #file-input {
@@ -109,6 +130,26 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
+        #drop-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #drop-text p:first-child {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        #drop-text p:last-child {
+            margin: 5px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Coin Rows */
         .coins-section {
             display: flex;
             flex-direction: column;
@@ -176,18 +217,21 @@
             font-family: inherit;
         }
 
-        .coin-input:focus { outline: none; }
+        .coin-input:focus { 
+            outline: none;
+        }
         
         input[type=number]::-webkit-inner-spin-button, 
         input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+            -webkit-appearance: none;
+            margin: 0;
         }
 
+        /* Total Box */
         .total-box {
             grid-column: 1 / -1;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.1));
+            border: 1px solid rgba(236, 72, 153, 0.3);
             border-radius: 16px;
             padding: 1.5rem;
             text-align: center;
@@ -197,13 +241,14 @@
         .total-value {
             font-size: 2.5rem;
             font-weight: 800;
-            color: #34d399;
+            color: #f472b6;
             margin: 0.5rem 0;
         }
 
+        /* Buttons */
         .btn-submit {
             grid-column: 1 / -1;
-            background: linear-gradient(to right, #3b82f6, #2563eb);
+            background: linear-gradient(to right, var(--primary), #db2777);
             color: white;
             border: none;
             padding: 1rem;
@@ -213,12 +258,12 @@
             cursor: pointer;
             transition: all 0.3s;
             margin-top: 0.5rem;
-            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.3);
         }
 
         .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 15px 20px -3px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 15px 20px -3px rgba(236, 72, 153, 0.4);
         }
 
         .btn-submit:disabled {
@@ -353,6 +398,27 @@
             } else {
                 preview.style.display = 'none';
                 dropText.style.display = 'block';
+            }
+        });
+
+        // Drag and drop
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('dragover');
+        });
+
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('dragover');
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
             }
         });
 
